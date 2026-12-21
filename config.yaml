@@ -1,0 +1,38 @@
+# Настройки сервиса. Переопределение: переменные окружения RAG_<СЕКЦИЯ>__<КЛЮЧ>
+# (например, RAG_RETRIEVAL__K=5). Секреты — только в .env.
+llm:
+  base_url: https://codex.sale/v1
+  model: gpt-6-luna
+  requests_per_minute: 50
+  concurrency: 8
+
+embedder:
+  url: http://localhost:8001/v1
+  model: mradermacher/Qwen3-Embedding-0.6B-GGUF:Q8_0
+  query_template: "Instruct: Given a question, retrieve passages that answer it\nQuery: {query}"
+  doc_template: "{text}"
+
+rerank:
+  url: http://localhost:8002/v1
+  model: gorse-io/Qwen3-Reranker-0.6B-GGUF:Q8_0
+  candidates: 15
+
+vision:
+  enabled: true
+  url: http://localhost:8003/v1
+  model: prithivMLmods/Xiaomi-OCR-0-GGUF:Q6_K
+  max_tokens: 400
+  timeout_s: 300
+  concurrency: 1
+  min_area: 0.05
+
+qdrant:
+  url: http://localhost:6333
+  collection: chunks_512
+
+chunking:
+  chunk_size: 512
+
+retrieval:
+  k: 8
+  context_tokens: 12000

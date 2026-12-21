@@ -1,0 +1,18 @@
+# Секреты никогда не попадают в образ: они приходят из env_file в compose.
+.env
+.git
+.venv
+data/parsed
+data/uploads
+data/documents
+notebooks/.ipynb_checkpoints
+runs/_cache
+tests
+docs/superpowers
+docs
+.superpowers
+.mypy_cache
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/.ipynb_checkpoints

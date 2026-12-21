@@ -1,0 +1,16 @@
+.venv/
+.env
+docker-compose.override.yml
+data/parsed/
+data/uploads/
+__pycache__/
+.ipynb_checkpoints/
+*.egg-info/
+.superpowers/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+runs/_cache/
+runs/_collections/
+tests/*
+docs/*

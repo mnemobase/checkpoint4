@@ -1,0 +1,31 @@
+metric,group,value,std,n
+mrr@10,all,0.9230769230769231,0.03379813026585133,26
+hit@5,all,1.0,0.0,26
+recall@5,all,0.9807692307692307,0.018601989777135102,26
+context_tokens,all,1010.9615384615385,47.67016453311133,26
+latency_ms,all,6996.383282078358,189.1752753043562,26
+mrr@10,paper:Attention is all you need.pdf,1.0,0.0,13
+hit@5,paper:Attention is all you need.pdf,1.0,0.0,13
+recall@5,paper:Attention is all you need.pdf,0.9615384615384616,0.036910875387797165,13
+context_tokens,paper:Attention is all you need.pdf,887.2307692307693,68.35553576882127,13
+latency_ms,paper:Attention is all you need.pdf,6471.422743616411,232.8214322486495,13
+mrr@10,paper:BERT (Devlin 2018).pdf,0.8461538461538461,0.06163146817837853,13
+hit@5,paper:BERT (Devlin 2018).pdf,1.0,0.0,13
+recall@5,paper:BERT (Devlin 2018).pdf,1.0,0.0,13
+context_tokens,paper:BERT (Devlin 2018).pdf,1134.6923076923076,48.42950503457051,13
+latency_ms,paper:BERT (Devlin 2018).pdf,7521.343820540306,200.86303674143653,13
+mrr@10,modality:figure,0.9166666666666666,0.07402608399146282,6
+hit@5,modality:figure,1.0,0.0,6
+recall@5,modality:figure,1.0,0.0,6
+context_tokens,modality:figure,941.6666666666666,96.19636735518309,6
+latency_ms,modality:figure,7082.352347157818,534.1037391923393,6
+mrr@10,modality:table,1.0,0.0,4
+hit@5,modality:table,1.0,0.0,4
+recall@5,modality:table,1.0,0.0,4
+context_tokens,modality:table,1314.5,59.40493350671727,4
+latency_ms,modality:table,7956.477469240781,191.32085916315486,4
+mrr@10,modality:text,0.90625,0.04787392908397535,16
+hit@5,modality:text,1.0,0.0,16
+recall@5,modality:text,0.96875,0.03089357677475206,16
+context_tokens,modality:text,961.0625,50.742855830856556,16
+latency_ms,modality:text,6724.1213358829555,156.315366983487,16

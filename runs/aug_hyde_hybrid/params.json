@@ -1,0 +1,16 @@
+{
+  "name": "aug_hyde_hybrid",
+  "collection": "exp_chunks_512",
+  "mode": "hybrid",
+  "k": 10,
+  "candidates": 15,
+  "augment": [
+    "hyde"
+  ],
+  "dataset": "eval/questions.jsonl",
+  "corpus_fraction": 1.0,
+  "seed": 0,
+  "kind": "retrieval",
+  "created_at": "2026-12-09T14:49:14.723400+00:00",
+  "n_questions": 26
+}

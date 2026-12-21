@@ -1,0 +1,42 @@
+metric,group,value,std,n
+faithfulness,all,0.8773344865011532,0.031083909626523475,30
+answer_relevancy,all,0.7531186774783625,0.026026839455133698,26
+context_precision_with_reference,all,0.732600732546582,0.06464226545534547,26
+context_recall,all,0.7997863247863248,0.05773160005385832,26
+factual_correctness,all,0.6134615384615385,0.0392350550491194,26
+faithfulness,paper:Attention is all you need.pdf,0.8875172975172975,0.036193856097957285,15
+answer_relevancy,paper:Attention is all you need.pdf,0.7362074573699512,0.038786514433629994,13
+context_precision_with_reference,paper:Attention is all you need.pdf,0.6397435896843591,0.09930101729799101,13
+context_recall,paper:Attention is all you need.pdf,0.782051282051282,0.08874498710119136,13
+factual_correctness,paper:Attention is all you need.pdf,0.5992307692307692,0.059096493987189365,13
+faithfulness,paper:BERT (Devlin 2018).pdf,0.8671516754850088,0.045420665652989495,15
+answer_relevancy,paper:BERT (Devlin 2018).pdf,0.7700298975867736,0.031656442505526815,13
+context_precision_with_reference,paper:BERT (Devlin 2018).pdf,0.825457875408805,0.07014587718581367,13
+context_recall,paper:BERT (Devlin 2018).pdf,0.8175213675213675,0.07377126958038269,13
+factual_correctness,paper:BERT (Devlin 2018).pdf,0.6276923076923077,0.05001056546819272,13
+faithfulness,modality:figure,0.6496693121693121,0.07507347980662021,6
+answer_relevancy,modality:figure,0.6488391909399746,0.05851566018480133,6
+context_precision_with_reference,modality:figure,0.45277777774333333,0.13808814727353788,6
+context_recall,modality:figure,0.33055555555555555,0.10617391960224366,6
+factual_correctness,modality:figure,0.355,0.05482469818306525,6
+faithfulness,modality:none,0.8921957671957672,0.09277153995826666,4
+answer_relevancy,modality:none,,,0
+context_precision_with_reference,modality:none,,,0
+context_recall,modality:none,,,0
+factual_correctness,modality:none,,,0
+faithfulness,modality:table,0.9599358974358974,0.019614949666285523,4
+answer_relevancy,modality:table,0.8763088874416436,0.022292775767012784,4
+context_precision_with_reference,modality:table,0.5347222221836805,0.13575373132309626,4
+context_recall,modality:table,0.9555555555555556,0.037444385097216364,4
+factual_correctness,modality:table,0.6191666666666666,0.09947663265184443,4
+faithfulness,modality:text,0.9383432539682539,0.014945378065443138,16
+answer_relevancy,modality:text,0.7614259324394375,0.027081443515140156,16
+context_precision_with_reference,modality:text,0.8870039681885256,0.051401139312375985,16
+context_recall,modality:text,0.9368055555555556,0.027764943007058125,16
+factual_correctness,modality:text,0.7089583333333334,0.029819437341428404,16
+refusal_rate,all,0.25,0.21577172544149523,4
+faithfulness_repeat_std,all,0.09247832139007466,0.017690682051316874,30
+answer_relevancy_repeat_std,all,0.0704138722914973,0.021626242136546608,26
+context_precision_with_reference_repeat_std,all,0.08462523708229848,0.031218896550848096,26
+context_recall_repeat_std,all,0.045194313932600545,0.01723139668481088,26
+factual_correctness_repeat_std,all,0.11469091966543656,0.02003801258075019,26
