@@ -8,7 +8,8 @@
 # Имена коллекций и прогонов — контракт с ML.ipynb. Опорные прогоны — mode_<режим>: exp_chunks_512,
 # k=10, candidates=15; остальные меняют один параметр (chunk_, cand_, k_, novlm_, corpus_, aug_).
 # ragas_best_rep3 — 3 повтора лучшей конфигурации: BEST_MODE (пусто — лучший по MRR@10 среди
-# mode_*), BEST_COLLECTION, BEST_K (пусто — из config.yaml).
+# mode_*), BEST_COLLECTION, BEST_K (пусто — из config.yaml). ragas_hybrid_rep3 — те же 3 повтора для
+# hybrid, чтобы сравнивать его с реранкером на равных.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -155,7 +156,7 @@ do_index() {
 }
 
 do_retrieval() {
-  section "Retrieval-прогоны (22 прогона)" \
+  section "Retrieval-прогоны (25 прогонов)" \
     "bm25/dense/hybrid — до 1 мин на прогон, hybrid_rerank — 2–6 мин; всего ~40–90 мин"
   for mode in "${MODES[@]}"; do
     run "mode_$mode" --collection exp_chunks_512 --mode "$mode" --k 10
@@ -173,7 +174,7 @@ do_retrieval() {
   for mode in "${MODES[@]}"; do
     run "novlm_$mode" --collection exp_chunks_512_novlm --mode "$mode" --k 10
   done
-  for mode in dense hybrid_rerank; do
+  for mode in bm25 dense hybrid_rerank; do
     # доли записаны строками: форматирование дробей в shell зависит от локали (0,25)
     for pair in 0:0 25:0.25 50:0.5; do
       run "corpus_${pair%%:*}_$mode" --collection exp_chunks_512 --mode "$mode" --k 10 \
@@ -183,8 +184,9 @@ do_retrieval() {
 }
 
 do_augment() {
-  section "Аугментации запроса (10 прогонов, нужен LLM_API_KEY)" \
+  section "Аугментации запроса (11 прогонов, нужен LLM_API_KEY)" \
     "первый проход ~30–60 мин (вызовы LLM, кэш runs/_cache/augment.jsonl), повторный быстрее"
+  run aug_en_bm25 --collection exp_chunks_512 --mode bm25 --k 10 --augment en
   for mode in hybrid hybrid_rerank; do
     for aug in en paraphrase typos hyde; do
       run "aug_${aug}_$mode" --collection exp_chunks_512 --mode "$mode" --k 10 \
@@ -196,14 +198,16 @@ do_augment() {
 }
 
 do_ragas() {
-  section "Ragas (5 прогонов, нужен LLM_API_KEY)" \
-    "~5–15 мин на прогон (llm.concurrency запросов параллельно, потолок — llm.requests_per_minute), ragas_best_rep3 ~15–40 мин; всего ~40–90 мин"
+  section "Ragas (6 прогонов, нужен LLM_API_KEY)" \
+    "~5–15 мин на прогон (llm.concurrency запросов параллельно, потолок — llm.requests_per_minute), прогоны *_rep3 ~15–40 мин; всего ~1–2 ч"
   local best=$BEST_MODE name
   local names=()
   for mode in "${MODES[@]}"; do
     ragas_run "ragas_$mode" "$mode" exp_chunks_512 ""
     names+=("ragas_$mode")
   done
+  ragas_run ragas_hybrid_rep3 hybrid exp_chunks_512 "" --repeats 3 --temperature 0.7
+  names+=(ragas_hybrid_rep3)
   if [[ -z $best ]]; then
     best=$(helper best-mode "$RUNS_DIR")
     if [[ -z $best ]]; then

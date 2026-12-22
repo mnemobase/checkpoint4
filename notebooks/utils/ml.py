@@ -47,11 +47,14 @@ def expected_runs() -> dict[str, str]:
     names |= {f"k_{k}": "retrieval" for k in (3, 5, 8, 12)}
     names |= {f"novlm_{m}": "retrieval" for m in MODES}
     names |= {
-        f"corpus_{p}_{m}": "retrieval" for m in ("dense", "hybrid_rerank") for p in (0, 25, 50)
+        f"corpus_{p}_{m}": "retrieval"
+        for m in ("bm25", "dense", "hybrid_rerank")
+        for p in (0, 25, 50)
     }
     names |= {f"aug_{a}_{m}": "augment" for m in ("hybrid", "hybrid_rerank") for a in AUGMENTS}
+    names["aug_en_bm25"] = "augment"
     names |= {f"ragas_{m}": "ragas" for m in MODES}
-    names["ragas_best_rep3"] = "ragas"
+    names |= {"ragas_best_rep3": "ragas", "ragas_hybrid_rep3": "ragas"}
     return names
 
 
