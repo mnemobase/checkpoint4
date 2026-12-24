@@ -32,10 +32,6 @@ class LLMSettings(_Section):
     api_key_env: str = "LLM_API_KEY"
     temperature: float = 0.1
     timeout_s: float = 360
-    requests_per_minute: int = 50
-    retry_deadline_s: float = 600
-    # одновременных запросов при оценке (ответы и судья Ragas); частоту держит requests_per_minute
-    concurrency: int = Field(default=8, ge=1)
 
 
 class EmbedderSettings(_Section):
@@ -48,7 +44,7 @@ class EmbedderSettings(_Section):
 class RerankSettings(_Section):
     url: str = "http://localhost:8002/v1"
     model: str = "gorse-io/Qwen3-Reranker-0.6B-GGUF:Q8_0"
-    candidates: int = 15
+    candidates: int = Field(default=15, ge=1, le=100)
 
 
 class VisionSettings(_Section):
@@ -71,17 +67,17 @@ class QdrantSettings(_Section):
 
 
 class ChunkingSettings(_Section):
-    chunk_size: int = 512
+    chunk_size: int = Field(default=512, ge=64, le=2048)
 
 
 class RetrievalSettings(_Section):
-    k: int = 8
+    k: int = Field(default=8, ge=1, le=20)
     context_tokens: int = 12000
 
 
 class ParsingSettings(_Section):
-    ocr: bool = False
-    page_window: int = 20
+    ocr: bool = True
+    page_window: int = Field(default=10, ge=1)
     extensions: list[str] = ["pdf", "docx", "pptx", "html", "md", "txt"]
 
     @property
@@ -94,7 +90,6 @@ class PathsSettings(_Section):
     documents: Path = Path("data/documents")
     parsed: Path = Path("data/parsed")
     uploads: Path = Path("data/uploads")
-    runs: Path = Path("runs")
 
 
 class Settings(BaseSettings):

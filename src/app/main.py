@@ -1,85 +1,62 @@
-"""Фабрика FastAPI-приложения."""
+"""Фабрика FastAPI; миграции выполняются entrypoint перед запуском."""
 
 import logging
 import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api import ask, auth, documents, experiments, history, info
-from app.core.security import hash_password
-from app.core.settings import AppSettings, get_app_settings
-from app.db.models import User
-from app.db.session import make_engine, make_session_factory
-from app.services.runs_sync import sync_runs
-from rag.components import Components
-from rag.config import get_settings
+from app.database import make_engine, make_session_factory
+from app.routes import auth, documents, info, queries
+from app.services import ensure_admin
+from app.settings import AppSettings, get_app_settings
+from rag.config import Settings, get_settings
 from rag.errors import DependencyUnavailable
-
-logger = logging.getLogger(__name__)
-
-
-def ensure_admin(session: Session, settings: AppSettings) -> None:
-    """Создаёт администратора из настроек, если пользователя с таким именем ещё нет."""
-    exists = session.scalar(select(User).where(User.username == settings.admin_username))
-    if exists is None:
-        session.add(
-            User(
-                username=settings.admin_username,
-                password_hash=hash_password(settings.admin_password),
-                role="admin",
-            )
-        )
-        session.commit()
-
-
-def _sync_runs(factory: sessionmaker[Session], components: Components | None) -> None:
-    """Импорт прогонов из runs/ при старте; сбой логируется и не мешает запуску API."""
-    try:
-        runs = (components.settings if components is not None else get_settings()).paths.runs
-        with factory() as session:
-            added = sync_runs(session, runs)
-        if added:
-            logger.info("импортировано прогонов из %s: %d", runs, added)
-    except Exception:
-        logger.exception("не удалось импортировать прогоны экспериментов")
+from rag.retrieval import RAG
 
 
 def create_app(
     settings: AppSettings | None = None,
-    components: Components | None = None,
+    rag: RAG | None = None,
     session_factory: sessionmaker[Session] | None = None,
+    rag_settings: Settings | None = None,
 ) -> FastAPI:
     settings = settings or get_app_settings()
-    factory = session_factory or make_session_factory(make_engine(settings.database_url))
+    engine = None
+    if session_factory is None:
+        engine = make_engine(settings.database_url)
+        session_factory = make_session_factory(engine)
+    factory = session_factory
 
     @asynccontextmanager
-    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         with factory() as session:
             ensure_admin(session, settings)
-        _sync_runs(factory, components)
-        yield
+        try:
+            yield
+        finally:
+            if app.state.rag is not None:
+                app.state.rag.close()
+            if engine is not None:
+                engine.dispose()
 
     app = FastAPI(title="RAG service", lifespan=lifespan)
     app.state.settings = settings
-    app.state.components = components
-    app.state.components_lock = threading.Lock()
+    app.state.rag_settings = rag_settings or get_settings()
     app.state.session_factory = factory
+    app.state.rag = rag
+    app.state.rag_lock = threading.Lock()
 
     @app.exception_handler(DependencyUnavailable)
-    async def dependency_unavailable(request: Request, exc: DependencyUnavailable) -> JSONResponse:
-        logger.warning(
-            "%s %s: недоступен %s: %s", request.method, request.url.path, exc.dependency, exc
-        )
+    async def unavailable(request: Request, exc: DependencyUnavailable) -> JSONResponse:
+        logging.getLogger(__name__).warning("%s: %s", request.url.path, exc)
         return JSONResponse(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            content={"detail": f"недоступен сервис: {exc.dependency}"},
+            status_code=503, content={"detail": f"недоступен сервис: {exc.dependency}"}
         )
 
-    for module in (info, auth, ask, history, documents, experiments):
-        app.include_router(module.router)
+    for router in (info.router, auth.router, documents.router, queries.router):
+        app.include_router(router)
     return app

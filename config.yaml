@@ -3,8 +3,6 @@
 llm:
   base_url: https://codex.sale/v1
   model: gpt-6-luna
-  requests_per_minute: 50
-  concurrency: 8
 
 embedder:
   url: http://localhost:8001/v1
@@ -36,3 +34,7 @@ chunking:
 retrieval:
   k: 8
   context_tokens: 12000
+
+parsing:
+  ocr: true
+  page_window: 10

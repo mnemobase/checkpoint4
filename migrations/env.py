@@ -3,9 +3,9 @@
 from alembic import context
 from sqlalchemy import create_engine
 
-from app.core.settings import database_url_from_env
-from app.db.base import Base
-from app.db.models import Document, Experiment, ExperimentMetric, Query, User  # noqa: F401
+from app.database import Base
+from app.models import Document, Query, User  # noqa: F401
+from app.settings import database_url_from_env
 
 target_metadata = Base.metadata
 

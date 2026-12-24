@@ -35,7 +35,6 @@ x-app: &app
     RAG_VISION__URL: http://vision:8080/v1
   volumes:
     - ./data:/app/data
-    - ./runs:/app/runs
     - cache:/home/app/.cache
 
 # Серверы моделей llama.cpp; модель скачивается при первом старте в том models.
@@ -70,7 +69,7 @@ services:
 
   worker:
     <<: *app
-    command: ["python", "-m", "worker.main"]
+    command: ["python", "-m", "app.worker"]
     environment:
       <<: *app-env
       # потоки Docling (torch, onnxruntime) = потолок cpus, а не число ядер хоста
@@ -161,6 +160,8 @@ services:
 
   vision:   # --image-min-tokens 1024 — достаточно деталей для небольших картинок из PDF
     <<: *model
+    # Новые GGUF Qwen3.5 объединяют SSM-тензоры; b11804 не умеет их загружать.
+    image: ghcr.io/ggml-org/llama.cpp:server-v1.2.0
     ports: ["127.0.0.1:8003:8080"]
     command: ["-hf", "prithivMLmods/Xiaomi-OCR-0-GGUF:Q6_K", "--alias", "prithivMLmods/Xiaomi-OCR-0-GGUF:Q6_K",
               "--host", "0.0.0.0", "--port", "8080", "--ctx-size", "4096", "--image-min-tokens", "1024",

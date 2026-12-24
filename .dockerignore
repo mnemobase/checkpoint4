@@ -5,8 +5,6 @@
 data/parsed
 data/uploads
 data/documents
-notebooks/.ipynb_checkpoints
-runs/_cache
 tests
 docs/superpowers
 docs
